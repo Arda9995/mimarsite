@@ -1,0 +1,217 @@
+import { useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, MapPin, Calendar, Users, Ruler, Check } from 'lucide-react';
+import { projects } from '../data/projects';
+import { useScrollAnimation } from '../hooks/useScrollAnimation';
+
+function ProjectDetail() {
+  const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
+
+  const project = projects.find((p) => p.id === id);
+
+  const { ref: overviewRef, isVisible: overviewVisible } = useScrollAnimation();
+  const { ref: detailsRef, isVisible: detailsVisible } = useScrollAnimation();
+  const { ref: galleryRef, isVisible: galleryVisible } = useScrollAnimation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [id]);
+
+  if (!project) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <h2 className="text-2xl font-light text-slate-900 mb-4">Project not found</h2>
+          <button
+            onClick={() => navigate('/')}
+            className="text-slate-600 hover:text-slate-900"
+          >
+            Return to home
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-white pt-20">
+      <button
+        onClick={() => navigate('/')}
+        className="fixed top-24 left-6 z-40 flex items-center space-x-2 text-slate-600 hover:text-slate-900 transition-colors"
+      >
+        <ArrowLeft size={20} />
+        <span className="text-sm uppercase tracking-wide">Back</span>
+      </button>
+
+      <div
+        className="relative h-[70vh] bg-cover bg-center"
+        style={{ backgroundImage: `url(${project.image})` }}
+      >
+        <div className="absolute inset-0 bg-slate-900/40"></div>
+        <div className="absolute bottom-0 left-0 right-0 p-12 bg-gradient-to-t from-slate-900/90 to-transparent">
+          <div className="max-w-7xl mx-auto">
+            <div className="text-white">
+              <div className="text-sm uppercase tracking-wider mb-3 text-white/80">
+                {project.category} • {project.year}
+              </div>
+              <h1 className="text-5xl md:text-6xl font-light mb-4">{project.title}</h1>
+              <div className="flex items-center space-x-2 text-white/90">
+                <MapPin size={18} />
+                <span>{project.location}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-16">
+        <div className="grid lg:grid-cols-3 gap-16 mb-20">
+          <div
+            ref={overviewRef}
+            className={`lg:col-span-2 transition-all duration-1000 ${
+              overviewVisible ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-10'
+            }`}
+          >
+            <h2 className="text-3xl font-light text-slate-900 mb-6">Project Overview</h2>
+            <p className="text-slate-600 leading-relaxed text-lg mb-12">{project.description}</p>
+
+            <h3 className="text-2xl font-light text-slate-900 mb-6">Key Features</h3>
+            <div className="grid md:grid-cols-2 gap-4">
+              {project.features.map((feature, index) => (
+                <div key={index} className="flex items-start space-x-3">
+                  <div className="flex-shrink-0 w-5 h-5 bg-slate-900 flex items-center justify-center mt-1">
+                    <Check size={14} className="text-white" />
+                  </div>
+                  <span className="text-slate-600">{feature}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div
+            ref={detailsRef}
+            className={`space-y-8 transition-all duration-1000 delay-200 ${
+              detailsVisible ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-10'
+            }`}
+          >
+            <div className="bg-slate-50 p-8">
+              <h3 className="text-xl font-medium text-slate-900 mb-6">Project Details</h3>
+              <div className="space-y-6">
+                <div>
+                  <div className="flex items-center space-x-2 text-slate-500 mb-2">
+                    <Users size={18} />
+                    <span className="text-sm uppercase tracking-wide">Client</span>
+                  </div>
+                  <p className="text-slate-900">{project.details.client}</p>
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2 text-slate-500 mb-2">
+                    <Ruler size={18} />
+                    <span className="text-sm uppercase tracking-wide">Area</span>
+                  </div>
+                  <p className="text-slate-900">{project.details.area}</p>
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2 text-slate-500 mb-2">
+                    <Calendar size={18} />
+                    <span className="text-sm uppercase tracking-wide">Duration</span>
+                  </div>
+                  <p className="text-slate-900">{project.details.duration}</p>
+                </div>
+                <div>
+                  <div className="flex items-center space-x-2 text-slate-500 mb-2">
+                    <Users size={18} />
+                    <span className="text-sm uppercase tracking-wide">Project Architect</span>
+                  </div>
+                  <p className="text-slate-900">{project.details.architect}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-slate-900 text-white p-8">
+              <h3 className="text-xl font-medium mb-4">Interested in a Similar Project?</h3>
+              <p className="text-white/80 mb-6 leading-relaxed">
+                Contact us to discuss how we can bring your vision to life.
+              </p>
+              <button
+                onClick={() => {
+                  navigate('/');
+                  setTimeout(() => {
+                    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+                  }, 100);
+                }}
+                className="w-full bg-white text-slate-900 px-6 py-3 hover:bg-white/90 transition-colors uppercase text-sm tracking-wide"
+              >
+                Get in Touch
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div ref={galleryRef}>
+          <h2
+            className={`text-3xl font-light text-slate-900 mb-8 transition-all duration-1000 ${
+              galleryVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+            }`}
+          >
+            Project Gallery
+          </h2>
+          <div className="grid md:grid-cols-2 gap-6">
+            {project.gallery.map((image, index) => (
+              <div
+                key={index}
+                className={`relative h-96 overflow-hidden group cursor-pointer transition-all duration-700 ${
+                  galleryVisible ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
+                }`}
+                style={{ transitionDelay: `${index * 150}ms` }}
+              >
+                <img
+                  src={image}
+                  alt={`${project.title} gallery ${index + 1}`}
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                />
+                <div className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition-colors duration-500"></div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-20 pt-12 border-t border-slate-200">
+          <h3 className="text-2xl font-light text-slate-900 mb-8 text-center">More Projects</h3>
+          <div className="grid md:grid-cols-3 gap-8">
+            {projects
+              .filter((p) => p.id !== id)
+              .slice(0, 3)
+              .map((relatedProject) => (
+                <div
+                  key={relatedProject.id}
+                  onClick={() => {
+                    navigate(`/project/${relatedProject.id}`);
+                    window.scrollTo(0, 0);
+                  }}
+                  className="group cursor-pointer"
+                >
+                  <div className="relative h-64 overflow-hidden mb-4">
+                    <img
+                      src={relatedProject.image}
+                      alt={relatedProject.title}
+                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    />
+                  </div>
+                  <div className="text-xs text-slate-500 uppercase tracking-wider mb-2">
+                    {relatedProject.category}
+                  </div>
+                  <h4 className="text-xl font-light text-slate-900 group-hover:text-slate-600 transition-colors">
+                    {relatedProject.title}
+                  </h4>
+                </div>
+              ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default ProjectDetail;
